@@ -81,7 +81,23 @@ if __name__ == "__main__":
     WORDLIST_FILE = "common_words.txt"    # Optional: e.g., top 30k-50k English words
     # SECRET_WORD = input("Secret Word: ")
     # OUTPUT_FILE = f"puzzle_{SECRET_WORD}.json"
-    PUZZLES = ["king", "queen", "duck", "apple", "music"]
+    PUZZLES = [
+    "dog", "cat", "horse", "elephant", "tiger", "shark", "eagle", "penguin", "dolphin", "spider",
+    "butterfly", "bear", "wolf", "rabbit", "turtle", "snake", "monkey", "whale", "owl", "frog",
+    "duck", "apple", "bread", "cheese", "coffee", "pizza", "chocolate", "banana", "sugar", "butter",
+    "soup", "pasta", "honey", "lemon", "onion", "garlic", "potato", "tomato", "chicken", "wine",
+    "cake", "chair", "table", "lamp", "mirror", "clock", "pillow", "blanket", "candle", "umbrella",
+    "scissors", "hammer", "ladder", "key", "wallet", "backpack", "bottle", "spoon", "knife", "plate",
+    "soap", "towel", "broom", "bucket", "rope", "magnet", "ocean", "mountain", "river", "forest",
+    "desert", "island", "volcano", "glacier", "rainbow", "thunder", "lightning", "snow", "rain", "wind",
+    "cloud", "sun", "moon", "star", "planet", "flower", "hospital", "library", "museum", "airport",
+    "castle", "bridge", "prison", "stadium", "theater", "church", "bakery", "farm", "garden", "beach",
+    "cave", "train", "airplane", "bicycle", "submarine", "rocket", "tractor", "compass", "camera", "guitar",
+    "piano", "violin", "drum", "telescope", "battery", "engine", "jacket", "shoe", "hat", "glove",
+    "scarf", "ring", "crown", "glasses", "belt", "pocket", "doctor", "teacher", "pirate", "astronaut",
+    "chef", "detective", "artist", "soldier", "king", "queen", "wizard", "art", "music", "dream",
+    "shadow", "fire", "ice", "gold", "diamond", "silver", "paper", "glass", "wood", "iron",
+    "time", "magic", "poison"]
 
     allowed = load_word_list(WORDLIST_FILE) if Path(WORDLIST_FILE).exists() else None
     vocab, normalized_matrix = load_glove_embeddings(GLOVE_FILE, allowed)
