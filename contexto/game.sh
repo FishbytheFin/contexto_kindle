@@ -6,7 +6,7 @@
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PUZZLE_FILE="$SCRIPT_DIR/puzzles/puzzle_king.json"
 
-if [[ ! -f "$PUZZLE_FILE" ]]; then
+if [ ! -f "$PUZZLE_FILE" ]; then
   echo "Error: '$PUZZLE_FILE' not found."
   echo "Run the Python script with SECRET_WORD = \"king\" first."
   exit 1
@@ -18,11 +18,9 @@ get_rank() {
   local file="$2"
   local match
 
-  # Match the exact quoted key and its numeric value
   match=$(grep -oE "\"${word}\"[[:space:]]*:[[:space:]]*[0-9]+" "$file" | head -n 1)
 
-  if [[ -n "$match" ]]; then
-    # Strip everything through the colon and remove any whitespace
+  if [ -n "$match" ]; then
     echo "${match##*:}" | tr -d '[:space:]'
   fi
 }
@@ -36,43 +34,58 @@ RESET="\033[0m"
 
 guesses=0
 
-echo -e "${BOLD}Guess the secret word!${RESET} (Type 'quit' to exit)"
+printf "%bGuess the secret word!%b (Type 'quit' to exit)\n" "$BOLD" "$RESET"
 
 while true; do
-  read -rp $'\nEnter a word: ' raw_input
+  printf "\nEnter a word: "
+  read -r raw_input
 
   # Trim whitespace and convert to lowercase
   guess=$(echo "$raw_input" | xargs | tr '[:upper:]' '[:lower:]')
 
-  if [[ "$guess" == "quit" || "$guess" == "exit" ]]; then
+  if [ "$guess" = "quit" ] || [ "$guess" = "exit" ]; then
     echo "Thanks for playing!"
     break
   fi
 
-  # Reject empty or non-alphabetic input (also keeps regex matching safe)
-  if [[ ! "$guess" =~ ^[a-z]+$ ]]; then
-    echo "Please enter a single alphabetic word."
-    continue
-  fi
+  # Reject empty or non-alphabetic input (POSIX-safe)
+  case "$guess" in
+    ''|*[!a-z]*)
+      echo "Please enter a single alphabetic word."
+      continue
+      ;;
+  esac
 
   rank=$(get_rank "$guess" "$PUZZLE_FILE")
 
-  if [[ -z "$rank" ]]; then
+  if [ -z "$rank" ]; then
     echo "Sorry, '$guess' is not in the dictionary."
     continue
   fi
 
-  ((guesses++))
+  guesses=$((guesses + 1))
 
-  if [[ "$rank" -eq 1 ]]; then
-    echo -e "${GREEN}${BOLD}You got it! The secret word is '$guess' (Rank #1).${RESET}"
+  if [ "$rank" -eq 1 ]; then
+    printf "%b%bYou got it! The secret word is '%s' (Rank #1).%b\n" "$GREEN" "$BOLD" "$guess" "$RESET"
     echo "Solved in $guesses guesses."
-    break
-  elif [[ "$rank" -le 300 ]]; then
-    echo -e "${GREEN}'$guess' → Rank #$rank (Very close!)${RESET}"
-  elif [[ "$rank" -le 1500 ]]; then
-    echo -e "${YELLOW}'$guess' → Rank #$rank (Getting warmer)${RESET}"
+
+    printf "\nPlay again? (y/n): "
+    read -r replay
+    replay=$(echo "$replay" | xargs | tr '[:upper:]' '[:lower:]')
+
+    if [ "$replay" = "y" ] || [ "$replay" = "yes" ]; then
+      guesses=0
+      printf "\n%bStarting a new game!%b\n" "$BOLD" "$RESET"
+      continue
+    else
+      echo "Thanks for playing!"
+      break
+    fi
+  elif [ "$rank" -le 300 ]; then
+    printf "%b'%s' -> Rank #%s (Very close!)%b\n" "$GREEN" "$guess" "$rank" "$RESET"
+  elif [ "$rank" -le 1500 ]; then
+    printf "%b'%s' -> Rank #%s (Getting warmer)%b\n" "$YELLOW" "$guess" "$rank" "$RESET"
   else
-    echo -e "${RED}'$guess' → Rank #$rank (Cold)${RESET}"
+    printf "%b'%s' -> Rank #%s (Cold)%b\n" "$RED" "$guess" "$rank" "$RESET"
   fi
 done
