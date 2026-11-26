@@ -29,10 +29,6 @@ get_rank() {
   fi
 }
 
-# ANSI color codes
-GREEN="\033[0;32m"
-YELLOW="\033[0;33m"
-RED="\033[0;31m"
 BOLD="\033[1m"
 RESET="\033[0m"
 
@@ -71,7 +67,7 @@ while true; do
   guesses=$((guesses + 1))
 
   if [ "$rank" -eq 1 ]; then
-    printf "%b%bYou got it! The secret word is '%s' (Rank #1).%b\n" "$GREEN" "$BOLD" "$guess" "$RESET"
+    printf "%bYou got it! The secret word is '%s' (Rank #1).%b\n" "$BOLD" "$guess" "$RESET"
     echo "Solved in $guesses guesses."
 
     printf "\nPlay again? (y/n): "
@@ -88,10 +84,10 @@ while true; do
       break
     fi
   elif [ "$rank" -le 300 ]; then
-    printf "%b'%s' -> Rank #%s (Very close!)%b\n" "$GREEN" "$guess" "$rank" "$RESET"
+    echo "'$guess' -> Rank #$rank (Very close!)"
   elif [ "$rank" -le 1500 ]; then
-    printf "%b'%s' -> Rank #%s (Getting warmer)%b\n" "$YELLOW" "$guess" "$rank" "$RESET"
+    echo "'$guess' -> Rank #$rank (Getting warmer)"
   else
-    printf "%b'%s' -> Rank #%s (Cold)%b\n" "$RED" "$guess" "$rank" "$RESET"
+    echo "'$guess' -> Rank #$rank (Cold)"
   fi
 done
