@@ -4,13 +4,17 @@
 # DontUseFBInk
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PUZZLE_FILE="$SCRIPT_DIR/puzzles/puzzle_king.json"
+PUZZLE_DIR="$SCRIPT_DIR/puzzles"
 
-if [ ! -f "$PUZZLE_FILE" ]; then
-  echo "Error: '$PUZZLE_FILE' not found."
-  echo "Run the Python script with SECRET_WORD = \"king\" first."
-  exit 1
-fi
+# Pick a random .json file from the puzzles directory (BusyBox-safe)
+pick_random_puzzle() {
+  PUZZLE_FILE=$(ls "$PUZZLE_DIR"/*.json 2>/dev/null | awk 'BEGIN{srand()} {a[NR]=$0} END{if (NR>0) print a[int(rand()*NR)+1]}')
+
+  if [ -z "$PUZZLE_FILE" ] || [ ! -f "$PUZZLE_FILE" ]; then
+    echo "Error: No .json puzzle files found in '$PUZZLE_DIR'."
+    exit 1
+  fi
+}
 
 # Lightweight JSON reader for flat {"word": rank} files
 get_rank() {
@@ -32,6 +36,7 @@ RED="\033[0;31m"
 BOLD="\033[1m"
 RESET="\033[0m"
 
+pick_random_puzzle
 guesses=0
 
 printf "%bGuess the secret word!%b (Type 'quit' to exit)\n" "$BOLD" "$RESET"
@@ -75,6 +80,7 @@ while true; do
 
     if [ "$replay" = "y" ] || [ "$replay" = "yes" ]; then
       guesses=0
+      pick_random_puzzle
       printf "\n%bStarting a new game!%b\n" "$BOLD" "$RESET"
       continue
     else
