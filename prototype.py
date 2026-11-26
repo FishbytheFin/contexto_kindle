@@ -79,9 +79,14 @@ def generate_rank_file(
 if __name__ == "__main__":
     GLOVE_FILE = "glove.6B.300d.txt"      # Download from Stanford NLP
     WORDLIST_FILE = "common_words.txt"    # Optional: e.g., top 30k-50k English words
-    SECRET_WORD = input("Secret Word: ")
-    OUTPUT_FILE = f"puzzle_{SECRET_WORD}.json"
+    # SECRET_WORD = input("Secret Word: ")
+    # OUTPUT_FILE = f"puzzle_{SECRET_WORD}.json"
+    PUZZLES = ["king", "queen", "duck", "apple", "music"]
 
     allowed = load_word_list(WORDLIST_FILE) if Path(WORDLIST_FILE).exists() else None
     vocab, normalized_matrix = load_glove_embeddings(GLOVE_FILE, allowed)
-    generate_rank_file(SECRET_WORD, vocab, normalized_matrix, OUTPUT_FILE)
+
+    for word in PUZZLES:
+        OUTPUT_FILE = f"contexto/puzzles/puzzle_{word}.json"
+        print(f"Generating rank file: {OUTPUT_FILE}")
+        generate_rank_file(word, vocab, normalized_matrix, OUTPUT_FILE)
